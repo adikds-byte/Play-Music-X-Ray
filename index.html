@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Air Strings Pro v3.3 — Senar Cahaya di Udara</title>
+<title>Air Strings Pro v3.4 — Senar Cahaya di Udara</title>
 <meta name="description" content="Air Strings Pro: gambar senar cahaya di udara dengan gerakan tangan lewat kamera. Nada dinamis, impor lagu, chatbot pintar, Bumi 3D, kata bijak dan doa.">
 <style>
 :root{--bg:#04070f;--panel:rgba(10,16,32,.62);--line:rgba(120,170,255,.22);--fg:#eaf2ff;--dim:#8fa3c7;--a:#5eead4;--b:#a78bfa;--c:#f472b6;--ok:#4ade80;--bad:#fb7185}
@@ -331,6 +331,22 @@ body.mixon .mixrow{display:flex}
 #ovXray .mini:hover{border-color:#7fd1ff;color:#7fd1ff}
 @media(max-width:640px){#xrayPanel{width:min(94vw,430px)!important;height:min(62vh,520px)!important}}
 /* ---- X-Ray native ---- */
+#xrayNative aside{width:min(300px,80%)}
+.xrDrawerHead{position:sticky;top:0;display:flex;align-items:center;gap:8px;padding:6px 2px 8px;
+  background:linear-gradient(rgba(10,14,22,.99),rgba(10,14,22,.88));border-bottom:1px solid rgba(127,209,255,.18);z-index:3}
+.xrDrawerHead b{font-size:9.5px;letter-spacing:.14em;color:#8fc6ee;flex:1;font-weight:800}
+.xrDrawerHead button{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.07);color:#dceaf7;cursor:pointer;font-size:12px;line-height:1;display:grid;place-items:center}
+.xrDrawerHead button:hover{background:rgba(255,93,115,.22);border-color:rgba(255,93,115,.55);color:#ffd9df}
+#xrayMenuTab{position:absolute;right:0;top:50%;transform:translateY(-50%);z-index:25;display:flex;
+  flex-direction:column;align-items:center;gap:3px;padding:9px 5px;border-radius:10px 0 0 10px;
+  border:1px solid rgba(127,209,255,.38);border-right:0;background:rgba(10,16,26,.92);
+  color:#9fd4ff;font:800 8.5px/1 system-ui;letter-spacing:.1em;cursor:pointer;
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:-6px 0 18px rgba(0,0,0,.35)}
+#xrayMenuTab span{font-size:14px;line-height:1}
+#xrayMenuTab:hover{background:rgba(20,44,70,.96);border-color:#7fd1ff;color:#d8efff}
+#xrayMenuTab.hide{display:none}
+
 .xrPill{font-size:8.5px;letter-spacing:.1em;padding:2px 6px;border-radius:99px;border:1px solid rgba(255,255,255,.16);
   color:#8aa2b8;background:rgba(255,255,255,.05);white-space:nowrap}
 .xrPill.on{color:#7ef0c4;border-color:rgba(126,240,196,.5);background:rgba(126,240,196,.12)}
@@ -676,6 +692,7 @@ body.mixon .mixrow{display:flex}
       <button id="xrayFull" title="Perbesar / normal">&#9974;</button>
       <button id="xrayClose" title="Matikan X-Ray">&#10005;</button>
     </div>
+    <button id="xrayMenuTab" title="Tampilkan menu pengaturan X-Ray"><span>&#9881;</span>MENU</button>
     <div id="xrayLoad">Memuat mesin X-Ray…</div>
     <div id="xrayNative">
 <div class="wrap">
@@ -1566,7 +1583,7 @@ if (DEMO) boot().then(demoLoop).catch(e => setStatus("Demo failed: " + e.message
       <a href="https://web.facebook.com/m.hartadi/" target="_blank" rel="noopener noreferrer">🔵 Facebook: m.hartadi</a>
       <a href="https://wa.me/6282231036047" target="_blank" rel="noopener noreferrer">🟢 WhatsApp: 0822-3103-6047</a>
     </div>
-    <p style="font-size:12px;color:var(--dim);margin:12px 0 0">Air Strings Pro v3.3: senar cahaya interaktif berbasis pelacakan tangan, dengan musik, asisten cerdas, Bumi 3D dan antarmuka holografik.</p>
+    <p style="font-size:12px;color:var(--dim);margin:12px 0 0">Air Strings Pro v3.4: senar cahaya interaktif berbasis pelacakan tangan, dengan musik, asisten cerdas, Bumi 3D dan antarmuka holografik.</p>
   </div>
 </div></div>
 
@@ -5087,12 +5104,26 @@ function xrayApply(){
   const aside=$('xrayNative')&&$('xrayNative').querySelector('aside');
   if(aside)aside.classList.toggle('open',!!st.setOpen);
   const g=$('xrayGear');if(g)g.classList.toggle('on',!!st.setOpen);
+  const tab=$('xrayMenuTab');if(tab)tab.classList.toggle('hide',!!st.setOpen);
+  xrayDrawerHead();
+}
+function xrayDrawerHead(){
+  const a=$('xrayNative')&&$('xrayNative').querySelector('aside');
+  if(!a||a.querySelector('.xrDrawerHead'))return;
+  const h=document.createElement('div');
+  h.className='xrDrawerHead';
+  h.innerHTML='<b>PENGATURAN X-RAY</b><button type="button" id="xrDrawerClose" title="Sembunyikan menu pengaturan">&#10005;</button>';
+  a.insertBefore(h,a.firstChild);
+  const c=h.querySelector('#xrDrawerClose');
+  if(c)c.onclick=e=>{e.stopPropagation();xrayAsideToggle(false);toast('Menu pengaturan X-Ray disembunyikan')};
 }
 function xrayAsideToggle(force){
   S.xray.setOpen=force===undefined?!S.xray.setOpen:!!force;
   const aside=$('xrayNative')&&$('xrayNative').querySelector('aside');
   if(aside)aside.classList.toggle('open',S.xray.setOpen);
   const g=$('xrayGear');if(g)g.classList.toggle('on',S.xray.setOpen);
+  const tab=$('xrayMenuTab');if(tab)tab.classList.toggle('hide',S.xray.setOpen);
+  xrayDrawerHead();
   saveS();
 }
 /* muat mesh + modul X-Ray sekali saja */
@@ -5229,6 +5260,14 @@ setInterval(()=>{if(S.xray.on)xrayCamSync()},1000);
 if($('dkXray'))$('dkXray').onclick=()=>xraySet();
 if($('xrayClose'))$('xrayClose').onclick=()=>xraySet(false);
 if($('xrayGear'))$('xrayGear').onclick=()=>xrayAsideToggle();
+if($('xrayMenuTab'))$('xrayMenuTab').onclick=()=>{xrayAsideToggle(true);toast('Menu pengaturan X-Ray ditampilkan')};
+addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  if(!S.xray.on)return;
+  const o=$('ovXray');
+  if(o&&o.classList.contains('open'))return;
+  if(S.xray.setOpen){xrayAsideToggle(false);e.preventDefault()}
+});
 if($('xrayFull'))$('xrayFull').onclick=()=>{
   const p=xrayEl();if(!p)return;
   const on=p.classList.toggle('big');
